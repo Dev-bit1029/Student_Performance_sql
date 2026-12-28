@@ -86,11 +86,11 @@
 ### 8. Project Structure
 
 ```text
-Student-Management-System/
+|__ README.md
 │
-├── StudentManagement.sql
+├── output.txt
 │
-└── README.md
+└── student_tracker.sql
 ```
 
 ### 9. Author
