@@ -1,0 +1,706 @@
+Enter password: *****
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 28
+Server version: 26.10.0 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2026, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql>
+mysql> CREATE DATABASE IF NOT EXISTS StudentManagementDB;
+Query OK, 1 row affected (0.102 sec)
+
+mysql> USE StudentManagementDB;
+Database changed
+mysql>
+mysql>
+mysql>
+mysql> CREATE TABLE Departments (
+    ->     department_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     department_name VARCHAR(100) NOT NULL UNIQUE
+    -> );
+Query OK, 0 rows affected (0.318 sec)
+
+mysql>
+mysql>
+mysql> CREATE TABLE Students (
+    ->     student_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     name VARCHAR(100) NOT NULL,
+    ->     dob DATE,
+    ->     gender ENUM('Male', 'Female', 'Other'),
+    ->     email VARCHAR(100) UNIQUE,
+    ->     phone_number VARCHAR(15),
+    ->     address VARCHAR(255),
+    ->     admission_date DATE,
+    ->     department_id INT,
+    ->     FOREIGN KEY (department_id) REFERENCES Departments(department_id) ON DELETE SET NULL
+    -> );
+Query OK, 0 rows affected (0.257 sec)
+
+mysql>
+mysql>
+mysql> CREATE TABLE Faculty (
+    ->     faculty_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     name VARCHAR(100) NOT NULL,
+    ->     email VARCHAR(100) UNIQUE,
+    ->     phone_number VARCHAR(15),
+    ->     experience_years INT DEFAULT 0,
+    ->     department_id INT,
+    ->     FOREIGN KEY (department_id) REFERENCES Departments(department_id) ON DELETE SET NULL
+    -> );
+Query OK, 0 rows affected (0.262 sec)
+
+mysql>
+mysql> CREATE TABLE Courses (
+    ->     course_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     course_name VARCHAR(100) NOT NULL,
+    ->     faculty_id INT,
+    ->     FOREIGN KEY (faculty_id) REFERENCES Faculty(faculty_id) ON DELETE SET NULL
+    -> );
+Query OK, 0 rows affected (0.225 sec)
+
+mysql>
+mysql>
+mysql> CREATE TABLE Enrollments (
+    ->     enrollment_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     student_id INT,
+    ->     course_id INT,
+    ->     enrollment_date DATE,
+    ->     UNIQUE (student_id, course_id),
+    ->     FOREIGN KEY (student_id) REFERENCES Students(student_id) ON DELETE CASCADE,
+    ->     FOREIGN KEY (course_id) REFERENCES Courses(course_id) ON DELETE CASCADE
+    -> );
+Query OK, 0 rows affected (0.482 sec)
+
+mysql>
+mysql>
+mysql> CREATE TABLE Attendance (
+    ->     attendance_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     student_id INT,
+    ->     course_id INT,
+    ->     attendance_date DATE,
+    ->     status ENUM('Present', 'Absent', 'Late') NOT NULL,
+    ->     FOREIGN KEY (student_id) REFERENCES Students(student_id) ON DELETE CASCADE,
+    ->     FOREIGN KEY (course_id) REFERENCES Courses(course_id) ON DELETE CASCADE
+    -> );
+Query OK, 0 rows affected (0.283 sec)
+
+mysql>
+mysql>
+mysql> CREATE TABLE Grades (
+    ->     grade_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     student_id INT,
+    ->     course_id INT,
+    ->     marks_obtained DECIMAL(5,2),
+    ->     grade VARCHAR(5),
+    ->     FOREIGN KEY (student_id) REFERENCES Students(student_id) ON DELETE CASCADE,
+    ->     FOREIGN KEY (course_id) REFERENCES Courses(course_id) ON DELETE CASCADE
+    -> );
+Query OK, 0 rows affected (0.482 sec)
+
+mysql>
+mysql>
+mysql> INSERT INTO Departments (department_name) VALUES
+    -> ('Computer Science'), ('Information Technology'), ('Mechanical'), ('Civil');
+Query OK, 4 rows affected (0.026 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> INSERT INTO Students (name, dob, gender, email, phone_number, address, admission_date, department_id) VALUES
+    -> ('  Aarav Patel  ', '2003-05-14', 'Male', 'aarav@example.com', '9876543210', 'Ahmedabad', '2022-07-01', 1),
+    -> ('Diya Shah', '2004-02-20', 'Female', NULL, '9876543211', 'Surat', '2023-07-01', 1),
+    -> ('Rohan Mehta', '2003-11-10', 'Male', 'rohan@example.com', '9876543212', 'Vadodara', '2021-07-01', 2),
+    -> ('Priya Joshi', '2004-08-05', 'Female', 'priya@example.com', '9876543213', 'Rajkot', '2023-07-01', 3),
+    -> ('Kabir Verma', '2003-01-25', 'Male', 'kabir@example.com', '9876543214', 'Ahmedabad', '2022-07-01', 1);
+Query OK, 5 rows affected (0.048 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> INSERT INTO Faculty (name, email, phone_number, experience_years, department_id) VALUES
+    -> ('Dr. Rajesh Kumar', 'rajesh@college.edu', '9998887771', 10, 1),
+    -> ('Prof. Sneha Desai', 'sneha@college.edu', '9998887772', 6, 1),
+    -> ('Prof. Vikram Rao', 'vikram@college.edu', '9998887773', 3, 2),
+    -> ('Prof. Neha Trivedi', 'neha@college.edu', '9998887774', 4, 3);
+Query OK, 4 rows affected (0.023 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> INSERT INTO Courses (course_name, faculty_id) VALUES
+    -> ('Database Management', 1),
+    -> ('Data Structures', 2),
+    -> ('Operating Systems', 3),
+    -> ('Thermodynamics', NULL); -- Course with no faculty assigned
+Query OK, 4 rows affected (0.021 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> INSERT INTO Enrollments (student_id, course_id, enrollment_date) VALUES
+    -> (1, 1, '2024-01-10'),
+    -> (1, 2, '2024-01-15'),
+    -> (2, 1, '2024-02-01'),
+    -> (3, 3, '2024-02-10'),
+    -> (4, 1, '2024-03-05');
+Query OK, 5 rows affected (0.021 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> -- Student 5 (Kabir) is not enrolled in any course
+Query OK, 0 rows affected (0.002 sec)
+
+mysql>
+mysql> INSERT INTO Attendance (student_id, course_id, attendance_date, status) VALUES
+    -> (1, 1, '2024-03-01', 'Present'),
+    -> (1, 1, '2024-03-02', 'Present'),
+    -> (2, 1, '2024-03-01', 'Absent'),
+    -> (2, 1, '2024-03-02', 'Absent'),
+    -> (3, 3, '2024-03-01', 'Present'),
+    -> (4, 1, '2024-03-01', 'Present'),
+    -> (4, 1, '2024-03-02', 'Absent');
+Query OK, 7 rows affected (0.031 sec)
+Records: 7  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> INSERT INTO Grades (student_id, course_id, marks_obtained, grade) VALUES
+    -> (1, 1, 95.00, 'A+'),
+    -> (1, 2, 88.00, 'A'),
+    -> (2, 1, 35.00, 'F'),
+    -> (3, 3, 78.00, 'B'),
+    -> (4, 1, 92.00, 'A+');
+Query OK, 5 rows affected (0.030 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql>
+mysql>
+mysql> INSERT INTO Students (name, dob, gender, email, phone_number, address, admission_date, department_id)
+    -> VALUES ('Meet Patel', '2004-09-12', 'Male', 'meet@example.com', '9876500001', 'Gandhinagar', '2024-07-01', 1);
+Query OK, 1 row affected (0.015 sec)
+
+mysql>
+mysql> INSERT INTO Faculty (name, email, phone_number, experience_years, department_id)
+    -> VALUES ('Prof. Amit Sharma', 'amit@college.edu', '9998887775', 7, 2);
+Query OK, 1 row affected (0.014 sec)
+
+mysql>
+mysql> INSERT INTO Courses (course_name, faculty_id) VALUES ('Computer Networks', 1);
+Query OK, 1 row affected (0.016 sec)
+
+mysql>
+mysql> INSERT INTO Enrollments (student_id, course_id, enrollment_date) VALUES (6, 1, '2024-07-10');
+Query OK, 1 row affected (0.022 sec)
+
+mysql>
+mysql>
+mysql> UPDATE Students
+    -> SET email = 'aarav.patel@newmail.com', phone_number = '9123456789'
+    -> WHERE student_id = 1;
+Query OK, 1 row affected (0.024 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql>
+mysql> DELETE FROM Students WHERE student_id = 6;
+Query OK, 1 row affected (0.019 sec)
+
+mysql>
+mysql>
+mysql>
+mysql> SELECT s.*
+    -> FROM Students s
+    -> JOIN Departments d ON s.department_id = d.department_id
+    -> WHERE d.department_name = 'Computer Science';
++------------+-----------------+------------+--------+-------------------------+--------------+-----------+----------------+---------------+
+| student_id | name            | dob        | gender | email                   | phone_number | address   | admission_date | department_id |
++------------+-----------------+------------+--------+-------------------------+--------------+-----------+----------------+---------------+
+|          1 |   Aarav Patel   | 2003-05-14 | Male   | aarav.patel@newmail.com | 9123456789   | Ahmedabad | 2022-07-01     |             1 |
+|          2 | Diya Shah       | 2004-02-20 | Female | NULL                    | 9876543211   | Surat     | 2023-07-01     |             1 |
+|          5 | Kabir Verma     | 2003-01-25 | Male   | kabir@example.com       | 9876543214   | Ahmedabad | 2022-07-01     |             1 |
++------------+-----------------+------------+--------+-------------------------+--------------+-----------+----------------+---------------+
+3 rows in set (0.003 sec)
+
+mysql>
+mysql>
+mysql> SELECT s.student_id, s.name, g.marks_obtained
+    -> FROM Students s
+    -> JOIN Grades g ON s.student_id = g.student_id
+    -> ORDER BY g.marks_obtained DESC
+    -> LIMIT 10;
++------------+-----------------+----------------+
+| student_id | name            | marks_obtained |
++------------+-----------------+----------------+
+|          1 |   Aarav Patel   |          95.00 |
+|          4 | Priya Joshi     |          92.00 |
+|          1 |   Aarav Patel   |          88.00 |
+|          3 | Rohan Mehta     |          78.00 |
+|          2 | Diya Shah       |          35.00 |
++------------+-----------------+----------------+
+5 rows in set (0.006 sec)
+
+mysql>
+mysql> SELECT s.student_id, s.name,
+    ->        (SUM(CASE WHEN a.status = 'Present' THEN 1 ELSE 0 END) * 100.0 / COUNT(a.attendance_id)) AS attendance_percentage
+    -> FROM Students s
+    -> JOIN Attendance a ON s.student_id = a.student_id
+    -> GROUP BY s.student_id, s.name
+    -> HAVING attendance_percentage < 75;
++------------+-------------+-----------------------+
+| student_id | name        | attendance_percentage |
++------------+-------------+-----------------------+
+|          2 | Diya Shah   |               0.00000 |
+|          4 | Priya Joshi |              50.00000 |
++------------+-------------+-----------------------+
+2 rows in set (0.005 sec)
+
+mysql>
+mysql>
+mysql>
+mysql>
+mysql> SELECT s.student_id, s.name, g.marks_obtained,
+    ->        (SUM(CASE WHEN a.status = 'Present' THEN 1 ELSE 0 END) * 100.0 / COUNT(a.attendance_id)) AS attendance_percentage
+    -> FROM Students s
+    -> JOIN Grades g ON s.student_id = g.student_id
+    -> JOIN Attendance a ON s.student_id = a.student_id
+    -> GROUP BY s.student_id, s.name, g.marks_obtained
+    -> HAVING attendance_percentage < 50 AND g.marks_obtained < 40;
++------------+-----------+----------------+-----------------------+
+| student_id | name      | marks_obtained | attendance_percentage |
++------------+-----------+----------------+-----------------------+
+|          2 | Diya Shah |          35.00 |               0.00000 |
++------------+-----------+----------------+-----------------------+
+1 row in set (0.008 sec)
+
+mysql>
+mysql> SELECT s.student_id, s.name, MAX(g.marks_obtained) AS max_marks,
+    ->        (SUM(CASE WHEN a.status = 'Present' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(a.attendance_id), 0)) AS attendance_percentage
+    -> FROM Students s
+    -> LEFT JOIN Grades g ON s.student_id = g.student_id
+    -> LEFT JOIN Attendance a ON s.student_id = a.student_id
+    -> GROUP BY s.student_id, s.name
+    -> HAVING MAX(g.marks_obtained) > 90 OR attendance_percentage = 100;
++------------+-----------------+-----------+-----------------------+
+| student_id | name            | max_marks | attendance_percentage |
++------------+-----------------+-----------+-----------------------+
+|          1 |   Aarav Patel   |     95.00 |             100.00000 |
+|          3 | Rohan Mehta     |     78.00 |             100.00000 |
+|          4 | Priya Joshi     |     92.00 |              50.00000 |
++------------+-----------------+-----------+-----------------------+
+3 rows in set (0.006 sec)
+
+mysql>
+mysql>
+mysql> SELECT f.*
+    -> FROM Faculty f
+    -> WHERE f.faculty_id NOT IN (
+    ->     SELECT faculty_id FROM Courses WHERE faculty_id IS NOT NULL
+    -> );
++------------+--------------------+------------------+--------------+------------------+---------------+
+| faculty_id | name               | email            | phone_number | experience_years | department_id |
++------------+--------------------+------------------+--------------+------------------+---------------+
+|          4 | Prof. Neha Trivedi | neha@college.edu | 9998887774   |                4 |             3 |
+|          5 | Prof. Amit Sharma  | amit@college.edu | 9998887775   |                7 |             2 |
++------------+--------------------+------------------+--------------+------------------+---------------+
+2 rows in set (0.009 sec)
+
+mysql>
+mysql>
+mysql>
+mysql> SELECT * FROM Students ORDER BY TRIM(name) ASC;
++------------+-----------------+------------+--------+-------------------------+--------------+-----------+----------------+---------------+
+| student_id | name            | dob        | gender | email                   | phone_number | address   | admission_date | department_id |
++------------+-----------------+------------+--------+-------------------------+--------------+-----------+----------------+---------------+
+|          1 |   Aarav Patel   | 2003-05-14 | Male   | aarav.patel@newmail.com | 9123456789   | Ahmedabad | 2022-07-01     |             1 |
+|          2 | Diya Shah       | 2004-02-20 | Female | NULL                    | 9876543211   | Surat     | 2023-07-01     |             1 |
+|          5 | Kabir Verma     | 2003-01-25 | Male   | kabir@example.com       | 9876543214   | Ahmedabad | 2022-07-01     |             1 |
+|          4 | Priya Joshi     | 2004-08-05 | Female | priya@example.com       | 9876543213   | Rajkot    | 2023-07-01     |             3 |
+|          3 | Rohan Mehta     | 2003-11-10 | Male   | rohan@example.com       | 9876543212   | Vadodara  | 2021-07-01     |             2 |
++------------+-----------------+------------+--------+-------------------------+--------------+-----------+----------------+---------------+
+5 rows in set (0.004 sec)
+
+mysql>
+mysql>
+mysql> SELECT d.department_name, COUNT(s.student_id) AS student_count
+    -> FROM Departments d
+    -> LEFT JOIN Students s ON d.department_id = s.department_id
+    -> GROUP BY d.department_id, d.department_name;
++------------------------+---------------+
+| department_name        | student_count |
++------------------------+---------------+
+| Civil                  |             0 |
+| Computer Science       |             3 |
+| Information Technology |             1 |
+| Mechanical             |             1 |
++------------------------+---------------+
+4 rows in set (0.006 sec)
+
+mysql>
+mysql>
+mysql> SELECT c.course_name, AVG(g.marks_obtained) AS average_marks
+    -> FROM Courses c
+    -> JOIN Grades g ON c.course_id = g.course_id
+    -> GROUP BY c.course_id, c.course_name;
++---------------------+---------------+
+| course_name         | average_marks |
++---------------------+---------------+
+| Database Management |     74.000000 |
+| Data Structures     |     88.000000 |
+| Operating Systems   |     78.000000 |
++---------------------+---------------+
+3 rows in set (0.004 sec)
+
+mysql>
+mysql>
+mysql>
+mysql>
+mysql> SELECT AVG(attendance_pct) AS overall_avg_attendance
+    -> FROM (
+    ->     SELECT student_id,
+    ->            (SUM(CASE WHEN status = 'Present' THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) AS attendance_pct
+    ->     FROM Attendance
+    ->     GROUP BY student_id
+    -> ) AS student_attendance;
++------------------------+
+| overall_avg_attendance |
++------------------------+
+|           62.500000000 |
++------------------------+
+1 row in set (0.009 sec)
+
+mysql>
+mysql> SELECT c.course_name, MAX(g.marks_obtained) AS highest_marks, MIN(g.marks_obtained) AS lowest_marks
+    -> FROM Courses c
+    -> JOIN Grades g ON c.course_id = g.course_id
+    -> GROUP BY c.course_id, c.course_name;
++---------------------+---------------+--------------+
+| course_name         | highest_marks | lowest_marks |
++---------------------+---------------+--------------+
+| Database Management |         95.00 |        35.00 |
+| Data Structures     |         88.00 |        88.00 |
+| Operating Systems   |         78.00 |        78.00 |
++---------------------+---------------+--------------+
+3 rows in set (0.004 sec)
+
+mysql>
+mysql> SELECT d.department_name, COUNT(s.student_id) AS total_students
+    -> FROM Departments d
+    -> LEFT JOIN Students s ON d.department_id = s.department_id
+    -> GROUP BY d.department_id, d.department_name;
++------------------------+----------------+
+| department_name        | total_students |
++------------------------+----------------+
+| Civil                  |              0 |
+| Computer Science       |              3 |
+| Information Technology |              1 |
+| Mechanical             |              1 |
++------------------------+----------------+
+4 rows in set (0.011 sec)
+
+mysql>
+mysql>
+mysql> SELECT f.name AS faculty_name, c.course_name
+    -> FROM Faculty f
+    -> JOIN Courses c ON f.faculty_id = c.faculty_id;
++-------------------+---------------------+
+| faculty_name      | course_name         |
++-------------------+---------------------+
+| Dr. Rajesh Kumar  | Database Management |
+| Prof. Sneha Desai | Data Structures     |
+| Prof. Vikram Rao  | Operating Systems   |
+| Dr. Rajesh Kumar  | Computer Networks   |
++-------------------+---------------------+
+4 rows in set (0.005 sec)
+
+mysql>
+mysql>
+mysql> SELECT s.student_id, s.name, s.email, d.department_name
+    -> FROM Students s
+    -> INNER JOIN Departments d ON s.department_id = d.department_id;
++------------+-----------------+-------------------------+------------------------+
+| student_id | name            | email                   | department_name        |
++------------+-----------------+-------------------------+------------------------+
+|          1 |   Aarav Patel   | aarav.patel@newmail.com | Computer Science       |
+|          2 | Diya Shah       | NULL                    | Computer Science       |
+|          3 | Rohan Mehta     | rohan@example.com       | Information Technology |
+|          4 | Priya Joshi     | priya@example.com       | Mechanical             |
+|          5 | Kabir Verma     | kabir@example.com       | Computer Science       |
++------------+-----------------+-------------------------+------------------------+
+5 rows in set (0.009 sec)
+
+mysql>
+mysql> SELECT s.student_id, s.name
+    -> FROM Students s
+    -> LEFT JOIN Enrollments e ON s.student_id = e.student_id
+    -> WHERE e.enrollment_id IS NULL;
++------------+-------------+
+| student_id | name        |
++------------+-------------+
+|          5 | Kabir Verma |
++------------+-------------+
+1 row in set (0.009 sec)
+
+mysql>
+mysql>
+mysql> SELECT c.course_id, c.course_name
+    -> FROM Faculty f
+    -> RIGHT JOIN Courses c ON f.faculty_id = c.faculty_id
+    -> WHERE f.faculty_id IS NULL;
++-----------+----------------+
+| course_id | course_name    |
++-----------+----------------+
+|         4 | Thermodynamics |
++-----------+----------------+
+1 row in set (0.003 sec)
+
+mysql>
+mysql>
+mysql> SELECT s.student_id, s.name, g.marks_obtained
+    -> FROM Students s
+    -> LEFT JOIN Grades g ON s.student_id = g.student_id
+    -> WHERE g.grade_id IS NULL
+    -> UNION
+    -> SELECT s.student_id, s.name, g.marks_obtained
+    -> FROM Students s
+    -> RIGHT JOIN Grades g ON s.student_id = g.student_id
+    -> WHERE g.grade_id IS NULL;
++------------+-------------+----------------+
+| student_id | name        | marks_obtained |
++------------+-------------+----------------+
+|          5 | Kabir Verma |           NULL |
++------------+-------------+----------------+
+1 row in set (0.012 sec)
+
+mysql>
+mysql>
+mysql> SELECT s.student_id, s.name, g.marks_obtained
+    -> FROM Students s
+    -> JOIN Grades g ON s.student_id = g.student_id
+    -> WHERE g.marks_obtained > (SELECT AVG(marks_obtained) FROM Grades);
++------------+-----------------+----------------+
+| student_id | name            | marks_obtained |
++------------+-----------------+----------------+
+|          1 |   Aarav Patel   |          95.00 |
+|          1 |   Aarav Patel   |          88.00 |
+|          3 | Rohan Mehta     |          78.00 |
+|          4 | Priya Joshi     |          92.00 |
++------------+-----------------+----------------+
+4 rows in set (0.006 sec)
+
+mysql>
+mysql>
+mysql> SELECT course_name
+    -> FROM Courses
+    -> WHERE faculty_id IN (
+    ->     SELECT faculty_id FROM Faculty WHERE experience_years >= 5
+    -> );
++---------------------+
+| course_name         |
++---------------------+
+| Database Management |
+| Computer Networks   |
+| Data Structures     |
++---------------------+
+3 rows in set (0.006 sec)
+
+mysql>
+mysql>
+mysql> SELECT student_id, name
+    -> FROM Students
+    -> WHERE student_id IN (
+    ->     SELECT student_id
+    ->     FROM Attendance
+    ->     WHERE status = 'Absent'
+    ->     GROUP BY student_id
+    ->     HAVING COUNT(*) > 10
+    -> );
+Empty set (0.009 sec)
+
+mysql>
+mysql>
+mysql> SELECT MONTH(attendance_date) AS attendance_month, COUNT(*) AS total_records
+    -> FROM Attendance
+    -> GROUP BY MONTH(attendance_date);
++------------------+---------------+
+| attendance_month | total_records |
++------------------+---------------+
+|                3 |             7 |
++------------------+---------------+
+1 row in set (0.003 sec)
+
+mysql>
+mysql>
+mysql> SELECT student_id, name, TIMESTAMPDIFF(YEAR, admission_date, CURDATE()) AS years_since_admission
+    -> FROM Students;
++------------+-----------------+-----------------------+
+| student_id | name            | years_since_admission |
++------------+-----------------+-----------------------+
+|          1 |   Aarav Patel   |                     4 |
+|          2 | Diya Shah       |                     3 |
+|          3 | Rohan Mehta     |                     5 |
+|          4 | Priya Joshi     |                     3 |
+|          5 | Kabir Verma     |                     4 |
++------------+-----------------+-----------------------+
+5 rows in set (0.002 sec)
+
+mysql>
+mysql>
+mysql> SELECT attendance_id, student_id, DATE_FORMAT(attendance_date, '%d-%m-%Y') AS formatted_date, status
+    -> FROM Attendance;
++---------------+------------+----------------+---------+
+| attendance_id | student_id | formatted_date | status  |
++---------------+------------+----------------+---------+
+|             1 |          1 | 01-03-2024     | Present |
+|             2 |          1 | 02-03-2024     | Present |
+|             3 |          2 | 01-03-2024     | Absent  |
+|             4 |          2 | 02-03-2024     | Absent  |
+|             5 |          3 | 01-03-2024     | Present |
+|             6 |          4 | 01-03-2024     | Present |
+|             7 |          4 | 02-03-2024     | Absent  |
++---------------+------------+----------------+---------+
+7 rows in set (0.004 sec)
+
+mysql>
+mysql>
+mysql> SELECT UPPER(name) AS faculty_name_upper FROM Faculty;
++--------------------+
+| faculty_name_upper |
++--------------------+
+| DR. RAJESH KUMAR   |
+| PROF. SNEHA DESAI  |
+| PROF. VIKRAM RAO   |
+| PROF. NEHA TRIVEDI |
+| PROF. AMIT SHARMA  |
++--------------------+
+5 rows in set (0.007 sec)
+
+mysql>
+mysql> SELECT student_id, TRIM(name) AS cleaned_name FROM Students;
++------------+--------------+
+| student_id | cleaned_name |
++------------+--------------+
+|          1 | Aarav Patel  |
+|          2 | Diya Shah    |
+|          3 | Rohan Mehta  |
+|          4 | Priya Joshi  |
+|          5 | Kabir Verma  |
++------------+--------------+
+5 rows in set (0.007 sec)
+
+mysql>
+mysql>
+mysql> SELECT student_id, name, COALESCE(email, 'Email Not Provided') AS email_address
+    -> FROM Students;
++------------+-----------------+-------------------------+
+| student_id | name            | email_address           |
++------------+-----------------+-------------------------+
+|          1 |   Aarav Patel   | aarav.patel@newmail.com |
+|          2 | Diya Shah       | Email Not Provided      |
+|          3 | Rohan Mehta     | rohan@example.com       |
+|          4 | Priya Joshi     | priya@example.com       |
+|          5 | Kabir Verma     | kabir@example.com       |
++------------+-----------------+-------------------------+
+5 rows in set (0.004 sec)
+
+mysql>
+mysql>
+mysql>
+mysql> SELECT s.student_id, s.name, SUM(g.marks_obtained) AS total_marks,
+    ->        RANK() OVER (ORDER BY SUM(g.marks_obtained) DESC) AS student_rank
+    -> FROM Students s
+    -> JOIN Grades g ON s.student_id = g.student_id
+    -> GROUP BY s.student_id, s.name;
++------------+-----------------+-------------+--------------+
+| student_id | name            | total_marks | student_rank |
++------------+-----------------+-------------+--------------+
+|          1 |   Aarav Patel   |      183.00 |            1 |
+|          4 | Priya Joshi     |       92.00 |            2 |
+|          3 | Rohan Mehta     |       78.00 |            3 |
+|          2 | Diya Shah       |       35.00 |            4 |
++------------+-----------------+-------------+--------------+
+4 rows in set (0.008 sec)
+
+mysql>
+mysql>
+mysql> SELECT course_id, attendance_date,
+    ->        ROUND(
+    ->            SUM(CASE WHEN status = 'Present' THEN 1 ELSE 0 END) OVER (PARTITION BY course_id ORDER BY attendance_date) * 100.0 /
+    ->            COUNT(*) OVER (PARTITION BY course_id ORDER BY attendance_date),
+    ->        2) AS cumulative_attendance_pct
+    -> FROM Attendance;
++-----------+-----------------+---------------------------+
+| course_id | attendance_date | cumulative_attendance_pct |
++-----------+-----------------+---------------------------+
+|         1 | 2024-03-01      |                     66.67 |
+|         1 | 2024-03-01      |                     66.67 |
+|         1 | 2024-03-01      |                     66.67 |
+|         1 | 2024-03-02      |                     50.00 |
+|         1 | 2024-03-02      |                     50.00 |
+|         1 | 2024-03-02      |                     50.00 |
+|         3 | 2024-03-01      |                    100.00 |
++-----------+-----------------+---------------------------+
+7 rows in set (0.008 sec)
+
+mysql>
+mysql>
+mysql> SELECT DATE_FORMAT(enrollment_date, '%Y-%m') AS enrollment_month,
+    ->        COUNT(*) AS monthly_enrollments,
+    ->        SUM(COUNT(*)) OVER (ORDER BY DATE_FORMAT(enrollment_date, '%Y-%m')) AS running_total
+    -> FROM Enrollments
+    -> GROUP BY DATE_FORMAT(enrollment_date, '%Y-%m');
++------------------+---------------------+---------------+
+| enrollment_month | monthly_enrollments | running_total |
++------------------+---------------------+---------------+
+| 2024-01          |                   2 |             2 |
+| 2024-02          |                   2 |             4 |
+| 2024-03          |                   1 |             5 |
++------------------+---------------------+---------------+
+3 rows in set (0.009 sec)
+
+mysql>
+mysql>
+mysql>
+mysql>
+mysql> SELECT s.student_id, s.name, g.marks_obtained,
+    ->        CASE
+    ->            WHEN g.marks_obtained > 90 THEN 'Excellent'
+    ->            WHEN g.marks_obtained BETWEEN 75 AND 90 THEN 'Good'
+    ->            ELSE 'Needs Improvement'
+    ->        END AS performance_level
+    -> FROM Students s
+    -> JOIN Grades g ON s.student_id = g.student_id;
++------------+-----------------+----------------+-------------------+
+| student_id | name            | marks_obtained | performance_level |
++------------+-----------------+----------------+-------------------+
+|          1 |   Aarav Patel   |          95.00 | Excellent         |
+|          1 |   Aarav Patel   |          88.00 | Good              |
+|          2 | Diya Shah       |          35.00 | Needs Improvement |
+|          3 | Rohan Mehta     |          78.00 | Good              |
+|          4 | Priya Joshi     |          92.00 | Excellent         |
++------------+-----------------+----------------+-------------------+
+5 rows in set (0.004 sec)
+
+mysql>
+mysql>
+mysql> SELECT s.student_id, s.name,
+    ->        ROUND(SUM(CASE WHEN a.status = 'Present' THEN 1 ELSE 0 END) * 100.0 / COUNT(a.attendance_id), 2) AS attendance_pct,
+    ->        CASE
+    ->            WHEN (SUM(CASE WHEN a.status = 'Present' THEN 1 ELSE 0 END) * 100.0 / COUNT(a.attendance_id)) > 80 THEN 'Regular'
+    ->            WHEN (SUM(CASE WHEN a.status = 'Present' THEN 1 ELSE 0 END) * 100.0 / COUNT(a.attendance_id)) BETWEEN 50 AND 80 THEN 'Irregular'
+    ->            ELSE 'Defaulter'
+    ->        END AS attendance_category
+    -> FROM Students s
+    -> JOIN Attendance a ON s.student_id = a.student_id
+    -> GROUP BY s.student_id, s.name;
++------------+-----------------+----------------+---------------------+
+| student_id | name            | attendance_pct | attendance_category |
++------------+-----------------+----------------+---------------------+
+|          1 |   Aarav Patel   |         100.00 | Regular             |
+|          2 | Diya Shah       |           0.00 | Defaulter           |
+|          3 | Rohan Mehta     |         100.00 | Regular             |
+|          4 | Priya Joshi     |          50.00 | Irregular           |
++------------+-----------------+----------------+---------------------+
+4 rows in set (0.006 sec)
+
+mysql>
+
